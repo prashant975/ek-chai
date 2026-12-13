@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#170d09">
+<title>Ek chai, ek sorry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #fbf1e6;
+    --soft: #e6d3c0;
+    --muted: #bfa892;
+    --gold: #f6b04a;
+    --marigold: #f28c28;
+    --glass: rgba(28, 16, 11, 0.52);
+    --line: rgba(255, 214, 170, 0.16);
+    --cool: 0;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font: 400 17px/1.7 Inter, system-ui, sans-serif;
+    background: #170d09;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .bg, .bg-cool {
+    position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  }
+  .bg {
+    background:
+      radial-gradient(900px 620px at 50% 38%, rgba(246, 150, 60, 0.22), transparent 70%),
+      radial-gradient(1200px 900px at 50% 120%, rgba(120, 40, 20, 0.45), transparent 70%),
+      linear-gradient(180deg, #120a07 0%, #1d100b 55%, #241209 100%);
+  }
+  .bg-cool {
+    opacity: var(--cool);
+    background:
+      radial-gradient(900px 620px at 50% 30%, rgba(90, 110, 190, 0.18), transparent 70%),
+      linear-gradient(180deg, #080a14 0%, #0d1020 60%, #120f1c 100%);
+    transition: opacity .2s linear;
+  }
+  #scene {
+    position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1;
+    display: block; touch-action: pan-y; cursor: grab;
+  }
+  #scene:active { cursor: grabbing; }
+  .grain {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  main { position: relative; z-index: 1; pointer-events: none; }
+  .chapter {
+    min-height: 100vh; display: flex; align-items: center;
+    padding: 14vh 7vw; position: relative;
+  }
+  .chapter.right { justify-content: flex-end; }
+  .chapter.center { justify-content: center; text-align: center; }
+  .panel {
+    pointer-events: auto; max-width: 600px; width: 100%;
+    padding: 38px 40px; border-radius: 28px;
+    background: var(--glass);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 230, 200, 0.08);
+  }
+  .bare { pointer-events: auto; max-width: 760px; }
+  .finale-panel { max-width: 620px; text-align: center; background: rgba(22, 12, 8, 0.58); }
+
+  .kicker {
+    font: 600 12px/1 Inter, sans-serif; letter-spacing: .22em; text-transform: uppercase;
+    color: var(--gold); margin: 0 0 18px;
+  }
+  h1, h2 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+  h1 { font-size: clamp(56px, 9vw, 112px); line-height: .95; }
+  h1 em, h2 em { font-style: italic; color: var(--gold); font-weight: 500; }
+  h2 { font-size: clamp(36px, 4.6vw, 54px); line-height: 1.05; margin-bottom: 22px; }
+  p { margin: 0 0 14px; color: var(--soft); }
+  .lead { font-size: clamp(17px, 1.6vw, 20px); max-width: 520px; margin: 26px auto 34px; }
+  .eyebrow { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 24px; color: var(--gold); margin-bottom: 22px; }
+
+  .btn {
+    pointer-events: auto; appearance: none; border: 1px solid rgba(255, 200, 140, .45);
+    background: linear-gradient(180deg, rgba(246, 176, 74, .95), rgba(226, 126, 40, .95));
+    color: #2a1306; font: 600 16px/1 Inter, sans-serif; padding: 16px 28px; border-radius: 999px;
+    cursor: pointer; box-shadow: 0 10px 34px rgba(242, 140, 40, .35);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 16px 44px rgba(242, 140, 40, .45); }
+  .btn:focus-visible { outline: 2px solid #fff3e0; outline-offset: 4px; }
+  .hint { margin-top: 26px; font-size: 13px; color: var(--muted); letter-spacing: .04em; }
+  .scroll-cue { display: block; margin: 18px auto 0; width: 22px; height: 36px; border: 1.5px solid var(--muted); border-radius: 12px; position: relative; opacity: .7; }
+  .scroll-cue::after { content: ""; position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--gold); animation: cue 1.8s ease-in-out infinite; }
+  @keyframes cue { 0% { transform: translateY(0); opacity: 1 } 80% { transform: translateY(12px); opacity: 0 } 100% { opacity: 0 } }
+
+  .memories { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 8px 0 22px; }
+  .memory {
+    padding: 18px 18px 16px; border-radius: 18px; border: 1px solid var(--line);
+    background: rgba(255, 220, 180, 0.04);
+    transition: transform .35s ease, background .35s ease;
+  }
+  .memory:hover { transform: translateY(-3px); background: rgba(255, 220, 180, 0.08); }
+  .memory .ico { font-size: 22px; }
+  .memory h3 { font: 600 15px/1.3 Inter, sans-serif; margin: 8px 0 6px; color: var(--ink); }
+  .memory p { font-size: 14px; line-height: 1.55; margin: 0; }
+  .note { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 23px; color: var(--ink); margin: 6px 0 0; }
+
+  .wins { list-style: none; padding: 0; margin: 0 0 22px; }
+  .wins li { display: flex; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--line); color: var(--soft); }
+  .wins li:last-child { border-bottom: 0; }
+  .wins b { color: var(--ink); font-weight: 600; }
+  .wins .dot { flex: none; width: 9px; height: 9px; margin-top: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 14px var(--gold); }
+  blockquote {
+    margin: 6px 0 0; padding: 18px 22px; border-left: 2px solid var(--gold); border-radius: 0 16px 16px 0;
+    background: rgba(246, 176, 74, .07);
+    font-family: "Cormorant Garamond", serif; font-size: 26px; line-height: 1.25; color: var(--ink);
+  }
+
+  .list { list-style: none; counter-reset: n; padding: 0; margin: 0 0 18px; }
+  .list li { counter-increment: n; position: relative; padding: 14px 0 14px 54px; border-bottom: 1px solid var(--line); color: var(--soft); }
+  .list li:last-child { border-bottom: 0; }
+  .list li::before {
+    content: counter(n, decimal-leading-zero); position: absolute; left: 0; top: 9px;
+    font-family: "Cormorant Garamond", serif; font-size: 30px; font-style: italic; color: var(--gold); opacity: .85;
+  }
+  .list.promise li::before { content: "✦"; font-style: normal; font-size: 18px; top: 16px; left: 8px; }
+  .small { font-size: 14px; color: var(--muted); }
+
+  .finale p { font-size: clamp(17px, 1.6vw, 20px); max-width: 600px; margin-left: auto; margin-right: auto; }
+  .finale .btn { margin-top: 14px; }
+  .lit { min-height: 92px; margin-top: 26px; }
+  .lit p { font-family: "Cormorant Garamond", serif; font-size: clamp(28px, 3.4vw, 40px); color: var(--ink); opacity: 0; transform: translateY(10px); transition: opacity 1.4s ease, transform 1.4s ease; }
+  .lit.on p { opacity: 1; transform: none; }
+  .sign { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 28px; color: var(--gold); margin-top: 18px; }
+  .foot { margin-top: 60px; font-size: 12px; letter-spacing: .08em; color: var(--muted); opacity: .8; }
+
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity 1s ease, transform 1s cubic-bezier(.2, .7, .2, 1); }
+  .reveal.in { opacity: 1; transform: none; }
+  .stagger > * { opacity: 0; transform: translateY(14px); transition: opacity .8s ease, transform .8s ease; }
+  .in .stagger > * { opacity: 1; transform: none; }
+  .in .stagger > *:nth-child(2) { transition-delay: .08s } .in .stagger > *:nth-child(3) { transition-delay: .16s }
+  .in .stagger > *:nth-child(4) { transition-delay: .24s } .in .stagger > *:nth-child(5) { transition-delay: .32s }
+  .in .stagger > *:nth-child(6) { transition-delay: .40s }
+
+  nav.dots { position: fixed; right: 22px; top: 50%; transform: translateY(-50%); z-index: 2; display: flex; flex-direction: column; gap: 12px; }
+  nav.dots a { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 220, 180, .25); transition: all .3s ease; }
+  nav.dots a.active { background: var(--gold); box-shadow: 0 0 12px var(--gold); transform: scale(1.3); }
+
+  .no-webgl #scene { display: none; }
+  .no-webgl .fallback { display: block; }
+  .fallback { display: none; position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); font-size: 120px; z-index: -1; filter: drop-shadow(0 0 40px rgba(246, 150, 60, .6)); opacity: .5; }
+
+  @media (max-width: 760px) {
+    body { font-size: 16px; }
+    .chapter, .chapter.right { justify-content: center; padding: 12vh 18px; }
+    .panel { padding: 28px 22px; border-radius: 22px; background: rgba(24, 14, 10, 0.66); }
+    .memories { grid-template-columns: 1fr; }
+    nav.dots { display: none; }
+    blockquote { font-size: 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal, .stagger > *, .lit p { transition: none; }
+    .scroll-cue::after { animation: none; }
+  }
+</style>
+<script type="importmap">
+  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div class="bg"></div>
+<div class="bg-cool"></div>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="fallback" aria-hidden="true">☕</div>
+<div class="grain"></div>
+
+<nav class="dots" aria-label="Sections">
+  <a href="#shuru" aria-label="Shuru"></a>
+  <a href="#yaadein" aria-label="Yaadein"></a>
+  <a href="#tum" aria-label="Tum"></a>
+  <a href="#sorry" aria-label="Sorry"></a>
+  <a href="#ab-se" aria-label="Ab se"></a>
+  <a href="#faisla" aria-label="Faisla tumhara"></a>
+</nav>
+
+<main>
+  <section class="chapter center" id="shuru" data-key>
+    <div class="bare reveal">
+      <p class="eyebrow">Radhe Radhe, Shippu</p>
+      <h1>Ek chai,<br><em>ek sorry.</em></h1>
+      <p class="lead">Yeh koi surprise nahi hai, na koi pressure. Bas kuch baatein jo seedhe dil se kehni thi. Aaram se padhna, jab man ho.</p>
+      <button class="btn" id="begin">Chai pe chalein? ☕</button>
+      <p class="hint">Neeche scroll karo · cup ko ungli se ghuma sakti ho</p>
+      <span class="scroll-cue" aria-hidden="true"></span>
+    </div>
+  </section>
+
+  <section class="chapter" id="yaadein" data-key>
+    <div class="panel reveal">
+      <p class="kicker">01 · Jo yaad hai</p>
+      <h2>Kuch yaadein, abhi bhi <em>garam chai</em> jaisi.</h2>
+      <div class="memories stagger">
+        <div class="memory"><div class="ico">☕</div><h3>6 baje ki chai</h3><p>"Chai pine chalegi?" Shayad hamara sabse zyada bheja gaya message. Aur tumhara "10 min mein aati hu", jo kabhi 10 min nahi hota tha.</p></div>
+        <div class="memory"><div class="ico">🥭</div><h3>4th floor ki Maaza</h3><p>Raat ke 12 baje: "Meri Maaza?" Aur main pantry tak bhaag ke aata tha.</p></div>
+        <div class="memory"><div class="ico">🍪</div><h3>Hide &amp; Seek</h3><p>"Tumhare paas kaun sa biscuit hai?" Jawab hamesha ek hi hota tha.</p></div>
+        <div class="memory"><div class="ico">🥛</div><h3>Gate pe Horlicks</h3><p>Tum mana karti thi, main phir bhi garam karke le aata tha. Aaj bhi hasi aati hai.</p></div>
+        <div class="memory"><div class="ico">🌼</div><h3>Phoolon ke paas</h3><p>Wahi jagah, jahan baatein kabhi khatam hi nahi hoti thi.</p></div>
+        <div class="memory"><div class="ico">🛕</div><h3>Mandir ki subah</h3><p>Janmashtami ki bheed, Radhe Radhe, aur Har Har Mahadev.</p></div>
+      </div>
+      <p class="note">Ek nayi jagah ko kisi ne ghar jaisa bana diya tha. Woh dost tum thi.</p>
+    </div>
+  </section>
+
+  <section class="chapter right" id="tum" data-key>
+    <div class="panel reveal">
+      <p class="kicker">02 · Tum</p>
+      <h2>Tumhe yaad dilana tha ki <em>tum kya ho.</em></h2>
+      <ul class="wins stagger">
+        <li><span class="dot"></span><span><b>Oracle certified.</b> Ek nahi, do exam, ek ke baad ek.</span></li>
+        <li><span class="dot"></span><span><b>LeetCode ka 50 days badge.</b> Roz ki mehnat, bina shor ke.</span></li>
+        <li><span class="dot"></span><span><b>DSA weekly leaderboard pe sabse upar.</b> Sabke saamne.</span></li>
+        <li><span class="dot"></span><span><b>SoulConnect.</b> Tumne kaha tha, 2027 tak prototype. Mujhe ek pal ka bhi shak nahi.</span></li>
+        <li><span class="dot"></span><span><b>Punarpushp.</b> Mandir ke phool, phir se khushboo ban jaayein. Tumhara idea. Kitna sundar.</span></li>
+      </ul>
+      <blockquote>"Self-made queen." Tumhare hi shabd the, aur bilkul sach hain.</blockquote>
+    </div>
+  </section>
+
+  <section class="chapter" id="sorry" data-key>
+    <div class="panel reveal">
+      <p class="kicker">03 · Jo maine galat kiya</p>
+      <h2>Bina kisi <em>"but"</em> ke.</h2>
+      <ol class="list stagger">
+        <li>Jab tumhe meri sabse zyada zaroorat thi, maine "busy hu", "meeting mein hu" bol diya, ya jawab hi nahi diya.</li>
+        <li>Tumne saaf kaha tha: dost. Maine woh line baar baar paar ki, aur tumhari boundaries ki izzat nahi ki.</li>
+        <li>Jab tumne space maangi, main peeche aata raha. Tumhara "nahi" maine poori tarah nahi suna.</li>
+        <li>Gusse mein maine aisi baatein kahin jo kisi ko kabhi nahi kehni chahiye. Tumhe toh bilkul nahi.</li>
+        <li>Apni life ki badi baatein, jaise Bangalore team wali, tumse chhupayi.</li>
+        <li>Aur jab tumne phir se message kiya, maine der kar di.</li>
+      </ol>
+      <p class="small">Mujhe pata hai sorry se sab theek nahi ho jaata. Isliye aage woh hai jo ab badlega.</p>
+    </div>
+  </section>
+
+  <section class="chapter right" id="ab-se" data-key>
+    <div class="panel reveal">
+      <p class="kicker">04 · Ab se</p>
+      <h2>Vaade nahi, <em>aadatein.</em></h2>
+      <ul class="list promise stagger">
+        <li>Dost, bas dost. Is baare mein ab kabhi kuch nahi kahunga. Promise.</li>
+        <li>Reply, chahe ek line ka ho: "Meeting mein hu, 6 baje call karta hu." Aur 6 baje call.</li>
+        <li>Tumhara "nahi" matlab nahi. Bina sawaal, bina naraazgi.</li>
+        <li>Tumhari baatein sirf tumhari. Kisi aur ke saath nahi.</li>
+        <li>Apni life mein jo bhi hoga, tumse chhupaunga nahi.</li>
+        <li>Jab tum space chaho, main door rahunga, aur apne intezaar ko tumhara bojh nahi banne dunga.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="chapter right finale" id="faisla" data-key>
+    <div class="panel finale-panel reveal">
+      <p class="kicker">05 · Faisla tumhara</p>
+      <h2>Jawab dena <em>zaroori nahi</em> hai.</h2>
+      <p>Na aaj, na kabhi, agar tum na chaho. Main bas chahta tha ki tumhe pata ho: sorry dil se hai, aur tumhara khush rehna mere liye sabse zaroori hai.</p>
+      <p>Tumhara Punarpushp idea yaad hai? Mandir ke phool, phir se khushboo ban jaate hain. Yeh diya un phoolon se hai, tumhari khushi ke liye.</p>
+      <button class="btn" id="diya">Diya jalao 🪔</button>
+      <div class="lit" id="lit" aria-live="polite"><p>Hamesha khush raho, Shippu. Apna khayal rakhna.</p></div>
+      <p class="sign">— Prashant</p>
+      <p class="foot">Sirf tumhare liye banaya hai.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+  // Reveal text as it scrolls in, and keep the side dots in step. Works even without WebGL.
+  const seen = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.18 });
+  document.querySelectorAll('.reveal').forEach((el) => seen.observe(el));
+  const dots = [...document.querySelectorAll('nav.dots a')];
+  const chapters = [...document.querySelectorAll('[data-key]')];
+  const active = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const i = chapters.indexOf(e.target);
+      dots.forEach((d, k) => d.classList.toggle('active', k === i));
+    });
+  }, { threshold: 0.5 });
+  chapters.forEach((c) => active.observe(c));
+  document.getElementById('begin').addEventListener('click', () => {
+    document.getElementById('yaadein').scrollIntoView({ behavior: 'smooth' });
+  });
+  document.getElementById('diya').addEventListener('click', (e) => {
+    document.getElementById('lit').classList.add('on');
+    e.currentTarget.textContent = 'Diya jal gaya 🪔';
+    window.dispatchEvent(new Event('diya'));
+  });
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+const canvas = document.getElementById('scene');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+} catch (err) {
+  document.documentElement.classList.add('no-webgl');
+}
+if (renderer) start();
+
+function start() {
+  const small = matchMedia('(max-width: 760px)').matches;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.6 : 2));
+  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+
+  const scene = new THREE.Scene();
+  const warmFog = new THREE.Color(0x1d0f0a), coolFog = new THREE.Color(0x0c0f1d);
+  scene.fog = new THREE.FogExp2(warmFog.clone(), 0.05);
+  const camera = new THREE.PerspectiveCamera(small ? 52 : 40, innerWidth / innerHeight, 0.1, 120);
+
+  // ---------- textures drawn on a canvas (no image files) ----------
+  function canvasTexture(size, draw) {
+    const c = document.createElement('canvas'); c.width = c.height = size;
+    draw(c.getContext('2d'), size);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  const soft = canvasTexture(64, (g, s) => {
+    const r = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.4, 'rgba(255,255,255,.45)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = r; g.fillRect(0, 0, s, s);
+  });
+  const clay = canvasTexture(256, (g, s) => {
+    g.fillStyle = '#b0562c'; g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 2600; i++) {
+      const v = Math.random();
+      g.fillStyle = v > 0.5 ? `rgba(255,190,140,${Math.random() * 0.08})` : `rgba(60,20,8,${Math.random() * 0.12})`;
+      g.fillRect(Math.random() * s, Math.random() * s, 1 + Math.random() * 2, 1 + Math.random() * 2);
+    }
+    for (let y = 0; y < s; y += 9 + Math.random() * 7) {           // wheel rings
+      g.fillStyle = `rgba(70,25,10,${0.05 + Math.random() * 0.07})`; g.fillRect(0, y, s, 1.5);
+    }
+  });
+  clay.wrapS = clay.wrapT = THREE.RepeatWrapping;
+  const foam = canvasTexture(256, (g, s) => {
+    const r = g.createRadialGradient(s * .45, s * .45, s * .05, s / 2, s / 2, s / 2);
+    r.addColorStop(0, '#e2b47e'); r.addColorStop(0.55, '#c98a4b'); r.addColorStop(1, '#8f5427');
+    g.fillStyle = r; g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 140; i++) {
+      g.beginPath(); g.arc(Math.random() * s, Math.random() * s, Math.random() * 4 + 1, 0, Math.PI * 2);
+      g.fillStyle = `rgba(255,236,205,${Math.random() * 0.25})`; g.fill();
+    }
+  });
+
+  // ---------- lights ----------
+  const hemi = new THREE.HemisphereLight(0xffe2c2, 0x2a130b, 0.55); scene.add(hemi);
+  const key = new THREE.DirectionalLight(0xffc58a, 1.7); key.position.set(3, 5, 4); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x8fb4ff, 0.4); rim.position.set(-4, 2, -3); scene.add(rim);
+  const glow = new THREE.PointLight(0xffa040, 0, 9, 1.6); scene.add(glow);
+
+  // ---------- the kulhad ----------
+  const cup = new THREE.Group(); scene.add(cup);
+  cup.position.y = -0.75;
+  const outline = [[0, 0], [0.4, 0], [0.45, 0.04], [0.48, 0.16], [0.58, 0.8], [0.68, 1.32], [0.73, 1.42], [0.72, 1.47], [0.67, 1.44], [0.61, 1.1], [0.5, 0.32], [0, 0.26]]
+    .map(([x, y]) => new THREE.Vector2(x, y));
+  const kulhad = new THREE.Mesh(
+    new THREE.LatheGeometry(outline, 96),
+    new THREE.MeshStandardMaterial({ map: clay, roughness: 0.92, metalness: 0, side: THREE.DoubleSide })
+  );
+  cup.add(kulhad);
+  const chai = new THREE.Mesh(new THREE.CircleGeometry(0.645, 64), new THREE.MeshStandardMaterial({ map: foam, roughness: 0.35 }));
+  chai.rotation.x = -Math.PI / 2; chai.position.y = 1.34; cup.add(chai);
+
+  // ---------- steam ----------
+  const steamN = small ? 70 : 130;
+  const steamPos = new Float32Array(steamN * 3), steamCol = new Float32Array(steamN * 4);
+  const steamLife = Float32Array.from({ length: steamN }, () => Math.random());
+  const steamSeed = Float32Array.from({ length: steamN }, () => Math.random() * 100);
+  const steamGeo = new THREE.BufferGeometry();
+  steamGeo.setAttribute('position', new THREE.BufferAttribute(steamPos, 3));
+  steamGeo.setAttribute('color', new THREE.BufferAttribute(steamCol, 4));
+  const steam = new THREE.Points(steamGeo, new THREE.PointsMaterial({
+    size: small ? 0.6 : 0.52, map: soft, transparent: true, depthWrite: false, vertexColors: true, sizeAttenuation: true
+  }));
+  steam.position.y = 1.36; cup.add(steam);
+
+  // ---------- marigold petals ----------
+  const petalShape = new THREE.Shape();
+  petalShape.moveTo(0, 0);
+  petalShape.bezierCurveTo(0.55, 0.3, 0.5, 1.0, 0, 1.3);
+  petalShape.bezierCurveTo(-0.5, 1.0, -0.55, 0.3, 0, 0);
+  const petalGeo = new THREE.ShapeGeometry(petalShape, 10);
+  petalGeo.translate(0, -0.65, 0); petalGeo.scale(0.1, 0.1, 0.1);
+  const petalN = small ? 150 : 320;
+  const petals = new THREE.InstancedMesh(petalGeo, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.55, emissive: 0x3a1500 }), petalN);
+  const shades = [0xf59e0b, 0xf97316, 0xfbbf24, 0xea7a12, 0xffc23d].map((c) => new THREE.Color(c));
+  const P = [];
+  for (let i = 0; i < petalN; i++) {
+    P.push({
+      r: 1.3 + Math.random() * 3.4, a: Math.random() * Math.PI * 2, s: (0.08 + Math.random() * 0.18) * (Math.random() < 0.5 ? 1 : -1) * (calm ? 0.4 : 1),
+      y: -1.2 + Math.random() * 4.2, ph: Math.random() * 10, tx: Math.random() * 2, tz: Math.random() * 2,
+      k: 0.7 + Math.random() * 0.8, fall: 0.3 + Math.random() * 0.5
+    });
+    petals.setColorAt(i, shades[i % shades.length]);
+  }
+  scene.add(petals);
+  const dummy = new THREE.Object3D();
+
+  // ---------- warm specks far away (diyas in the dark) ----------
+  const starN = small ? 260 : 520;
+  const starPos = new Float32Array(starN * 3), starCol = new Float32Array(starN * 3);
+  for (let i = 0; i < starN; i++) {
+    const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, rr = 14 + Math.random() * 26;
+    const q = Math.sqrt(1 - u * u);
+    starPos.set([Math.cos(th) * q * rr, Math.abs(u) * rr * 0.7 - 2, Math.sin(th) * q * rr], i * 3);
+    const c = new THREE.Color().setHSL(0.08 + Math.random() * 0.06, 0.9, 0.6 + Math.random() * 0.3);
+    starCol.set([c.r, c.g, c.b], i * 3);
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({
+    size: 0.22, map: soft, transparent: true, depthWrite: false, vertexColors: true, blending: THREE.AdditiveBlending, opacity: 0.8
+  }));
+  scene.add(stars);
+
+  // ---------- the diya flame ----------
+  const flameAt = new THREE.Vector3(0, 1.15, 0);
+  const flame = new THREE.Group(); flame.position.copy(flameAt); scene.add(flame);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: 0xff9a3c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+  const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: 0xfff1c4, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+  flame.add(halo, core);
+  glow.position.copy(flameAt);
+
+  // ---------- scroll keyframes: one per chapter ----------
+  const looks = [
+    { cam: [0, 1.0, 4.4], at: [0, 0.15, 0], warm: 1.0, spread: 0.8, fall: 0, gather: 0, steam: 1 },
+    { cam: [2.7, 1.5, 4.6], at: [0.4, 0.2, 0], warm: 1.0, spread: 1.1, fall: 0, gather: 0, steam: 1 },
+    { cam: [-2.9, 2.0, 4.4], at: [-0.4, 0.35, 0], warm: 1.15, spread: 1.3, fall: 0, gather: 0, steam: 0.9 },
+    { cam: [0.2, 3.7, 5.8], at: [0, -0.1, 0], warm: 0.35, spread: 1.0, fall: 1, gather: 0, steam: 0.4 },
+    { cam: [2.2, 1.3, 4.3], at: [0.3, 0.35, 0], warm: 0.8, spread: 0.9, fall: 0.25, gather: 0, steam: 0.8 },
+    small
+      ? { cam: [0, 1.5, 4.9], at: [0, 1.55, 0], warm: 1.2, spread: 0.6, fall: 0, gather: 1, steam: 0.6 }
+      : { cam: [1.2, 1.7, 4.4], at: [1.25, 0.75, 0], warm: 1.2, spread: 0.6, fall: 0, gather: 1, steam: 0.6 }
+  ];
+  const sections = [...document.querySelectorAll('[data-key]')];
+  let stops = [];
+  function measure() {
+    const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    stops = sections.map((s, i) => i === 0 ? 0 : i === sections.length - 1 ? 1
+      : Math.min(1, Math.max(0, (s.offsetTop + s.offsetHeight / 2 - innerHeight / 2) / max)));
+  }
+  measure();
+  const ease = (t) => t * t * (3 - 2 * t);
+  const mix = (a, b, t) => a + (b - a) * t;
+  function wanted(p) {
+    let i = 0;
+    while (i < stops.length - 2 && p > stops[i + 1]) i++;
+    const t = ease(Math.min(1, Math.max(0, (p - stops[i]) / Math.max(1e-4, stops[i + 1] - stops[i]))));
+    const A = looks[i], B = looks[i + 1], out = {};
+    for (const k in A) out[k] = Array.isArray(A[k]) ? A[k].map((v, j) => mix(v, B[k][j], t)) : mix(A[k], B[k], t);
+    return out;
+  }
+  const now = wanted(0);
+
+  // ---------- touch: turn the cup, tap it for a petal swirl ----------
+  let yaw = 0, yawGoal = 0, dragging = false, lastX = 0, moved = 0, burst = 0, diya = 0, diyaGoal = 0;
+  const pointer = new THREE.Vector2(), ray = new THREE.Raycaster();
+  canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; moved = 0; });
+  addEventListener('pointermove', (e) => {
+    pointer.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+    if (!dragging) return;
+    const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx); yawGoal += dx * 0.012;
+  });
+  addEventListener('pointerup', (e) => {
+    if (dragging && moved < 6) {
+      ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
+      if (ray.intersectObject(kulhad).length || ray.intersectObject(chai).length) burst = 1;
+    }
+    dragging = false;
+  });
+  addEventListener('diya', () => { diyaGoal = 1; burst = 0.6; });
+  addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight, false); measure();
+  });
+
+  // ---------- the loop ----------
+  const clock = new THREE.Clock();
+  const lookAt = new THREE.Vector3();
+  function frame() {
+    const dt = Math.min(0.05, clock.getDelta()), t = clock.elapsedTime;
+    const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    const goal = wanted(Math.min(1, Math.max(0, scrollY / max)));
+    const k = 1 - Math.exp(-dt * (calm ? 6 : 2.6));
+    for (const key in goal) now[key] = Array.isArray(goal[key]) ? now[key].map((v, j) => mix(v, goal[key][j], k)) : mix(now[key], goal[key], k);
+    diya = mix(diya, diyaGoal, 1 - Math.exp(-dt * 1.4));
+    burst = Math.max(0, burst - dt * 0.7);
+    yaw = mix(yaw, yawGoal, 1 - Math.exp(-dt * 6));
+
+    // camera with a little drift and pointer parallax
+    const sway = calm ? 0 : 0.12;
+    camera.position.set(now.cam[0] + Math.sin(t * 0.25) * sway + pointer.x * 0.25, now.cam[1] + Math.cos(t * 0.2) * sway * 0.6 + pointer.y * 0.15, now.cam[2]);
+    lookAt.set(now.at[0], now.at[1], now.at[2]);
+    camera.lookAt(lookAt);
+
+    // mood: warm ↔ cool
+    const warm = Math.min(1, now.warm);
+    document.documentElement.style.setProperty('--cool', (1 - Math.min(1, Math.max(0, (now.warm - 0.35) / 0.65))).toFixed(3));
+    scene.fog.color.copy(coolFog).lerp(warmFog, warm);
+    key.intensity = 0.7 + 1.1 * now.warm;
+    hemi.intensity = 0.35 + 0.25 * now.warm;
+
+    cup.rotation.y = yaw + (calm ? 0 : t * 0.12);
+    cup.position.y = -0.75 + Math.sin(t * 0.8) * (calm ? 0 : 0.03);
+
+    // steam rises and fades
+    for (let i = 0; i < steamN; i++) {
+      steamLife[i] += dt * (0.18 + (steamSeed[i] % 1) * 0.12);
+      if (steamLife[i] > 1) steamLife[i] -= 1;
+      const L = steamLife[i], s = steamSeed[i];
+      const spread = 0.12 + L * 0.35;
+      steamPos[i * 3] = Math.sin(s + t * 0.6 + L * 3) * spread;
+      steamPos[i * 3 + 1] = L * 2.1;
+      steamPos[i * 3 + 2] = Math.cos(s * 1.7 + t * 0.5 + L * 2) * spread;
+      steamCol.set([1, 0.95, 0.9, Math.sin(L * Math.PI) * 0.32 * now.steam], i * 4);
+    }
+    steamGeo.attributes.position.needsUpdate = true; steamGeo.attributes.color.needsUpdate = true;
+
+    // petals orbit, fall in the "sorry" part, gather into the diya at the end
+    const gather = Math.max(now.gather * 0.85, diya);
+    for (let i = 0; i < petalN; i++) {
+      const q = P[i];
+      q.a += q.s * dt * (1 + burst * 3);
+      q.y -= now.fall * q.fall * dt;
+      if (q.y < -2.2) q.y += 5.4;
+      const r = q.r * now.spread * (1 + burst * 0.6);
+      let x = Math.cos(q.a) * r, y = q.y + Math.sin(t * 0.6 + q.ph) * 0.25, z = Math.sin(q.a) * r;
+      const ga = q.a * 3 + t * 1.5, gr = 0.18 + (i % 7) * 0.03;
+      const gx = flameAt.x + Math.cos(ga) * gr, gy = flameAt.y + Math.sin(t * 2 + q.ph) * 0.12 - 0.1, gz = flameAt.z + Math.sin(ga) * gr;
+      x = mix(x, gx, gather); y = mix(y, gy, gather); z = mix(z, gz, gather);
+      dummy.position.set(x, y, z);
+      dummy.rotation.set(t * q.tx * 0.6 + q.ph, t * 0.4 + q.ph, t * q.tz * 0.5);
+      // shrink petals that drift right up to the lens, so none fills the screen
+      const near = Math.min(1, Math.max(0, (dummy.position.distanceTo(camera.position) - 0.7) / 1.3));
+      dummy.scale.setScalar(q.k * (1 - gather * 0.55) * near);
+      dummy.updateMatrix(); petals.setMatrixAt(i, dummy.matrix);
+    }
+    petals.instanceMatrix.needsUpdate = true;
+
+    // flame grows with the ending and the button
+    const f = Math.max(now.gather * 0.55, diya);
+    const flick = calm ? 1 : 1 + Math.sin(t * 13) * 0.05 + Math.sin(t * 7.3) * 0.04;
+    halo.material.opacity = f * 0.85; core.material.opacity = f;
+    halo.scale.setScalar((0.9 + f * 1.4) * flick); core.scale.set(0.28 * flick * (0.6 + f), 0.46 * flick * (0.6 + f), 1);
+    glow.intensity = f * 6 * flick;
+
+    stars.material.opacity = 0.55 + Math.sin(t * 0.9) * 0.15 + (1 - warm) * 0.2;
+    stars.rotation.y = t * 0.01;
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
