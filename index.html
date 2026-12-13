@@ -189,7 +189,7 @@
   .welcome.away { opacity: 0; pointer-events: none; }
   .welcome .eyebrow { margin-bottom: 26px; }
   .welcome .kulhad { font-size: 54px; margin-bottom: 18px; filter: drop-shadow(0 0 24px rgba(246, 150, 60, .55)); }
-  .welcome small { display: block; margin-top: 22px; font: 400 13px/1.5 Inter, sans-serif; color: var(--muted); letter-spacing: .03em; }
+  .welcome small { display: block; max-width: 340px; margin: 22px auto 0; font: 400 13px/1.5 Inter, sans-serif; color: var(--muted); letter-spacing: .03em; }
 
   @media (max-width: 760px) {
     body { font-size: 16px; }
@@ -216,7 +216,7 @@
   <div class="kulhad" aria-hidden="true">☕</div>
   <p class="eyebrow">Shippu ke liye</p>
   <button class="btn" id="enter" type="button">Shuru karein 🎶</button>
-  <small>Awaaz on rakhna, saath mein halki si music hai.</small>
+  <small>Awaaz on rakhna, halki si music hai.<br>Yeh page khulne par Prashant ko bas itna pata chalega ki tumne khola. Aur kuch nahi.</small>
 </div>
 <div class="bg"></div>
 <div class="bg-cool"></div>
@@ -511,31 +511,36 @@
     btn.addEventListener('click', () => {
       if (on) { chosenOff = true; pause(); } else { chosenOff = false; play(); }
     });
-    // start now if the browser allows sound, otherwise on the welcome tap (or any first tap)
-    const welcome = document.getElementById('welcome');
-    const firstTap = (e) => {
-      if (btn.contains(e.target)) return;
-      ['click', 'touchend', 'keydown'].forEach((ev) => removeEventListener(ev, firstTap, true));
-      if (!on && !chosenOff) play();
+    // The welcome screen always shows and says the page tells Prashant it was opened.
+    // One phone notification (ntfy) goes out per visit: on the "Shuru karein" tap, or once the
+    // page has been on screen for 3 seconds, whichever is first. Nothing else is ever sent.
+    const TOPIC = 'ek-chai-92ssx5faf6s67q1clq';
+    let told = false;
+    const tellOpened = () => {
+      if (told) return; told = true;
+      try { if (sessionStorage.getItem('ek-chai-khola')) return; } catch (e) {}
+      fetch('https://ntfy.sh/' + TOPIC + '?title=ek-chai&tags=tea', { method: 'POST', body: 'Page khola gaya ☕', keepalive: true })
+        .then((r) => { if (r.ok) try { sessionStorage.setItem('ek-chai-khola', '1'); } catch (e) {} })
+        .catch(() => { told = false; });
     };
+    // 3 seconds of the page actually on screen (a tab left in the background doesn't count)
+    let seenMs = 0;
+    const seenTimer = setInterval(() => {
+      if (document.visibilityState === 'visible') seenMs += 250;
+      if (seenMs >= 3000) { clearInterval(seenTimer); tellOpened(); }
+    }, 250);
+    const welcome = document.getElementById('welcome');
     const enter = () => {
       welcome.classList.add('away');
       document.documentElement.classList.remove('gate');
       setTimeout(() => welcome.remove(), 1000);
+      tellOpened();
       if (!on && !chosenOff) play();
     };
     build();
-    if (ctx.state === 'running') { play(); welcome.remove(); }
-    else {
-      document.documentElement.classList.add('gate');
-      document.getElementById('enter').addEventListener('click', enter);
-      document.getElementById('enter').focus();
-      ['click', 'touchend', 'keydown'].forEach((ev) => addEventListener(ev, firstTap, true));
-      // some browsers start sound a moment later on their own: then skip the welcome tap
-      ctx.addEventListener('statechange', () => {
-        if (ctx.state === 'running' && document.documentElement.classList.contains('gate')) enter();
-      });
-    }
+    document.documentElement.classList.add('gate');
+    document.getElementById('enter').addEventListener('click', enter);
+    document.getElementById('enter').focus();
     // be quiet when she switches away, and come back when she returns
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && on) { hiddenPause = true; pause(); }
